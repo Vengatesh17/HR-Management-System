@@ -1,0 +1,320 @@
+Build a premium mobile-first Employee Attendance & HR Management Application for an IT Company with a modern UI, smooth animations, and enterprise-level architecture.
+
+Authentication
+
+Create ONE secure login page for all users.
+
+Login Fields:
+
+Company Email / Gmail
+
+Password
+
+Remember Me
+
+Forgot Password
+
+
+Authentication:
+
+JWT Authentication
+
+Refresh Tokens
+
+Role-Based Access Control (RBAC)
+
+Secure Password Hashing
+
+
+After login, automatically detect the user's role from the database and redirect them to the correct dashboard.
+
+Roles:
+
+Employee
+
+Team Leader (TL)
+
+Super Admin
+
+
+Examples:
+employee@company.com → Employee Dashboard
+tl@company.com → Team Leader Dashboard
+admin@company.com → Super Admin Dashboard
+
+==================================
+
+SUPER ADMIN
+
+Dashboard
+
+Total Employees
+
+Total Team Leaders
+
+Present Today
+
+Absent Today
+
+Employees on Leave
+
+Pending Leave Requests
+
+Monthly Attendance Percentage
+
+
+Permissions
+
+Add/Edit/Delete Employees
+
+Add/Edit/Delete Team Leaders
+
+Assign Employees to Team Leaders
+
+Create/Edit Departments
+
+Approve or Reject Leave
+
+View Company Attendance
+
+Generate Attendance Reports
+
+Generate Monthly Reports
+
+Manage Holiday Calendar
+
+Send Notifications
+
+Reset User Passwords
+
+Activate/Deactivate Employee Accounts
+
+View Audit Logs
+
+Manage Company Settings
+
+
+==================================
+
+TEAM LEADER (TL)
+
+Dashboard
+
+Team Members Count
+
+Present Today
+
+Absent Today
+
+Employees on Leave
+
+Pending Leave Requests
+
+
+Permissions
+
+View Team Members
+
+View Team Attendance
+
+Approve/Reject Team Leave Requests
+
+Add Approval Comments
+
+Generate Team Attendance Reports
+
+View Team Calendar
+
+Send Team Notifications
+
+
+==================================
+
+EMPLOYEE
+
+Dashboard
+
+Today's Attendance
+
+Monthly Attendance
+
+Leave Balance
+
+Leave Status
+
+Upcoming Holidays
+
+Notifications
+
+
+Permissions
+
+Daily Check In
+
+Daily Check Out
+
+Attendance History
+
+Attendance Calendar
+
+Apply Leave
+
+View Leave Status
+
+View Holiday Calendar
+
+Edit Personal Profile
+
+Change Password
+
+View Payslips (Optional)
+
+
+==================================
+
+ATTENDANCE
+
+Check In
+
+Check Out
+
+Working Hours
+
+Late Arrival
+
+Half Day
+
+Overtime
+
+Monthly Attendance Report
+
+Attendance Calendar
+
+
+==================================
+
+LEAVE MANAGEMENT
+
+Employee
+
+Apply Leave
+
+Track Leave Status
+
+
+Team Leader
+
+Approve/Reject Leave
+
+Add Comments
+
+
+Super Admin
+
+Final Approval
+
+View All Leave Records
+
+Generate Leave Reports
+
+
+==================================
+
+REPORTS
+
+Daily Attendance
+
+Monthly Attendance
+
+Employee Attendance
+
+Team Attendance
+
+Leave Reports
+
+Export PDF
+
+Export Excel
+
+
+==================================
+
+NOTIFICATIONS
+
+Check-in Reminder
+
+Leave Approved
+
+Leave Rejected
+
+Company Announcements
+
+Holiday Notifications
+
+
+==================================
+
+UI/UX
+
+Premium Enterprise Design
+
+Dark & Light Theme
+
+Glassmorphism Cards
+
+Responsive Mobile & Tablet UI
+
+Smooth Animations
+
+Search
+
+Filters
+
+Professional Dashboard
+
+Charts & Graphs
+
+Loading Skeletons
+
+Toast Notifications
+
+
+==================================
+
+TECH STACK
+
+Frontend:
+
+Flutter (Android & iOS)
+
+
+Backend:
+
+FastAPI (Python)
+
+
+Database:
+
+PostgreSQL
+
+
+Authentication:
+
+JWT + Refresh Token
+
+
+State Management:
+
+Riverpod
+
+
+Architecture:
+
+Clean Architecture
+
+MVVM
+
+REST API
+
+
+Build a complete production-ready application with clean architecture, scalable codebase, modern UI, secure authentication, and enterprise-level performance.  Add a salary increment Details
