@@ -1,17 +1,30 @@
 import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
+import safeStorage from '../utils/storage';
 
 const getApiBaseUrl = () => {
-  if (typeof window !== 'undefined' && window.location) {
+  // 1. Web browser environment
+  if (typeof window !== 'undefined' && window.location && window.location.hostname) {
     const { hostname, protocol } = window.location;
     if (hostname.includes('replit.dev') || hostname.includes('replit.app')) {
-      // Replit exposes ports as: 8000-<rest-of-host>
       const parts = hostname.split('-');
-      // Replace the port prefix with 8000
       parts[0] = '8000';
       return `${protocol}//${parts.join('-')}`;
     }
+    if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
+      return `http://${hostname}:8000`;
+    }
   }
+
+  // 2. Mobile Expo Go environment - extract Host PC IP from Expo debuggerHost / hostUri
+  const hostUri = Constants.expoConfig?.hostUri || Constants.manifest?.debuggerHost || Constants.manifest2?.extra?.expoGo?.developer?.tool;
+  if (hostUri) {
+    const hostIp = hostUri.split(':')[0];
+    if (hostIp && hostIp !== 'localhost' && hostIp !== '127.0.0.1') {
+      return `http://${hostIp}:8000`;
+    }
+  }
+
   return 'http://localhost:8000';
 };
 
@@ -23,7 +36,7 @@ const api = axios.create({
 
 // Request interceptor — attach access token
 api.interceptors.request.use(async (config) => {
-  const token = await AsyncStorage.getItem('access_token');
+  const token = await safeStorage.getItem('access_token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -36,16 +49,15 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !original._retry) {
       original._retry = true;
       try {
-        const refreshToken = await AsyncStorage.getItem('refresh_token');
+        const refreshToken = await safeStorage.getItem('refresh_token');
         if (!refreshToken) throw new Error('No refresh token');
         const res = await axios.post(`${getApiBaseUrl()}/api/auth/refresh`, { refresh_token: refreshToken });
         const { access_token } = res.data;
-        await AsyncStorage.setItem('access_token', access_token);
+        await safeStorage.setItem('access_token', access_token);
         original.headers.Authorization = `Bearer ${access_token}`;
         return api(original);
       } catch {
-        await AsyncStorage.multiRemove(['access_token', 'refresh_token', 'user']);
-        // Navigation to login happens via auth context
+        await safeStorage.multiRemove(['access_token', 'refresh_token', 'user']);
       }
     }
     return Promise.reject(error);
@@ -53,3 +65,4 @@ api.interceptors.response.use(
 );
 
 export default api;
+

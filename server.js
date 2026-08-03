@@ -518,6 +518,7 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, () => {
-  console.log(`HR Application Backend API Server listening on port ${PORT}`);
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`HR Application Backend API Server listening on 0.0.0.0:${PORT}`);
 });
+
