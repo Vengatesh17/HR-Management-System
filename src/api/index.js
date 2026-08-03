@@ -72,14 +72,21 @@ export const reportsAPI = {
   tlDashboard: () => api.get('/api/reports/dashboard/tl'),
   employeeDashboard: () => api.get('/api/reports/dashboard/employee'),
   monthlyAttendance: (year, month, department_id) => api.get('/api/reports/attendance/monthly', { params: { year, month, department_id } }),
+  exportAttendance: (year, month, format = 'pdf') => api.get('/api/reports/attendance/export', { params: { year, month, format } }),
+  exportLeaves: (format = 'pdf') => api.get('/api/reports/leaves/export', { params: { format } }),
 };
 
 // Salary
 export const salaryAPI = {
-  increments: (user_id) => api.get('/api/salary/increments', { params: { user_id } }),
+  increments: (user_id, status) => api.get('/api/salary/increments', { params: { user_id, status } }),
   addIncrement: (data) => api.post('/api/salary/increment', data),
+  recommendIncrement: (data) => api.post('/api/salary/recommend', data),
+  reviewIncrement: (id, action, admin_notes) => api.put(`/api/salary/increments/${id}/review`, { action, admin_notes }),
+  payslip: (params) => api.get('/api/salary/payslip', { params }),
   summary: () => api.get('/api/salary/summary'),
+  exportSalary: (format = 'pdf') => api.get('/api/salary/export', { params: { format } }),
 };
+
 
 // Audit
 export const auditAPI = {

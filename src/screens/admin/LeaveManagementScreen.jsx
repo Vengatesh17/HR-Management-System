@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, Alert } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-import { leavesAPI } from '../../api';
+import { leavesAPI, reportsAPI } from '../../api';
 import Header from '../../components/Header';
 import Toast from '../../components/Toast';
 import { Spacing, Radius } from '../../theme';
@@ -18,6 +18,8 @@ export default function LeaveManagementScreen({ navigation }) {
   const [comment, setComment] = useState('');
   const [processing, setProcessing] = useState(false);
   const [toast, setToast] = useState({ visible: false, message: '', type: 'success' });
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [exportFormat, setExportFormat] = useState('pdf');
 
   const showToast = (msg, type = 'success') => setToast({ visible: true, message: msg, type });
 
@@ -48,6 +50,19 @@ export default function LeaveManagementScreen({ navigation }) {
     }
   };
 
+  const handleExport = async () => {
+    try {
+      const res = await reportsAPI.exportLeaves(exportFormat);
+      setShowExportModal(false);
+      Alert.alert(
+        'Export Completed 📄',
+        `Generated ${res.data.report_type} in ${res.data.format.toUpperCase()} format with ${res.data.total_records} leave records.`
+      );
+    } catch (e) {
+      showToast('Export failed', 'error');
+    }
+  };
+
   const data = tab === 0 ? leaves : allLeaves;
 
   const renderItem = ({ item }) => {
@@ -73,7 +88,12 @@ export default function LeaveManagementScreen({ navigation }) {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header title="Leave Management" onBack={() => navigation.goBack()} />
+      <Header
+        title="Leave Management"
+        onBack={() => navigation.goBack()}
+        rightAction={() => setShowExportModal(true)}
+        rightIcon="📥"
+      />
       <Toast {...toast} onHide={() => setToast(t => ({ ...t, visible: false }))} />
 
       <View style={[styles.tabs, { backgroundColor: colors.surface, borderBottomColor: colors.divider }]}>
@@ -114,6 +134,45 @@ export default function LeaveManagementScreen({ navigation }) {
           </View>
         </View>
       </Modal>
+
+      {/* Export Report Modal */}
+      <Modal visible={showExportModal} transparent animationType="fade">
+        <View style={styles.overlay}>
+          <View style={[styles.modal, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>Export Leave Report 📥</Text>
+            <Text style={[{ color: colors.textSecondary, marginBottom: 16 }]}>Choose export format:</Text>
+            
+            <View style={{ flexDirection: 'row', gap: 12, marginBottom: 20 }}>
+              {['pdf', 'excel', 'csv'].map(fmt => (
+                <TouchableOpacity
+                  key={fmt}
+                  onPress={() => setExportFormat(fmt)}
+                  style={[
+                    styles.formatChip,
+                    {
+                      backgroundColor: exportFormat === fmt ? colors.primary : colors.card,
+                      borderColor: exportFormat === fmt ? colors.primary : colors.glassBorder
+                    }
+                  ]}
+                >
+                  <Text style={{ color: exportFormat === fmt ? '#fff' : colors.text, fontWeight: '700', textTransform: 'uppercase' }}>
+                    {fmt}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <View style={styles.modalBtns}>
+              <TouchableOpacity onPress={() => setShowExportModal(false)} style={[styles.cancelBtn, { borderColor: colors.glassBorder }]}>
+                <Text style={{ color: colors.textSecondary, fontWeight: '600' }}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={handleExport} style={[styles.saveBtn, { backgroundColor: colors.primary }]}>
+                <Text style={{ color: '#fff', fontWeight: '700' }}>Download Report</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -141,7 +200,11 @@ const styles = StyleSheet.create({
   modalReason: { fontSize: 13, fontStyle: 'italic', marginBottom: 8 },
   tlComment: { fontSize: 12, marginBottom: 12 },
   commentInput: { borderRadius: Radius.md, borderWidth: 1, padding: 12, minHeight: 70, textAlignVertical: 'top', marginBottom: 16, fontSize: 14 },
+  formatChip: { flex: 1, height: 44, borderRadius: Radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   modalBtns: { flexDirection: 'row', gap: 12 },
+  cancelBtn: { flex: 1, borderWidth: 1.5, borderRadius: Radius.md, height: 48, alignItems: 'center', justifyContent: 'center' },
+  saveBtn: { flex: 1, borderRadius: Radius.md, height: 48, alignItems: 'center', justifyContent: 'center' },
   rejectBtn: { flex: 1, borderWidth: 1.5, borderRadius: Radius.md, height: 50, alignItems: 'center', justifyContent: 'center' },
   approveBtn: { flex: 1, borderRadius: Radius.md, height: 50, alignItems: 'center', justifyContent: 'center' },
 });
+

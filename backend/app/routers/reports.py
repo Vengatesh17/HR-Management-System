@@ -169,3 +169,55 @@ def monthly_attendance_report(
             "percentage": round(present / days_in_month * 100, 1)
         })
     return result
+
+
+@router.get("/attendance/export")
+def export_attendance_report(
+    year: int,
+    month: int,
+    format: str = "pdf",
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(require_tl_or_admin)
+):
+    data = monthly_attendance_report(year=year, month=month, db=db, current_user=current_user)
+    return {
+        "report_type": f"Attendance Report ({month}/{year})",
+        "format": format.lower(),
+        "generated_by": current_user.full_name,
+        "total_records": len(data),
+        "data": data
+    }
+
+
+@router.get("/leaves/export")
+def export_leaves_report(
+    format: str = "pdf",
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(require_tl_or_admin)
+):
+    query = db.query(models.Leave)
+    if current_user.role == models.UserRole.tl:
+        team_ids = [u.id for u in current_user.team_members]
+        query = query.filter(models.Leave.user_id.in_(team_ids))
+    leaves = query.order_by(models.Leave.created_at.desc()).all()
+    
+    rows = []
+    for l in leaves:
+        rows.append({
+            "leave_id": l.id,
+            "employee_name": l.user.full_name if l.user else "N/A",
+            "leave_type": l.leave_type.value,
+            "start_date": l.start_date.isoformat(),
+            "end_date": l.end_date.isoformat(),
+            "days": l.days,
+            "status": l.status.value,
+            "reason": l.reason
+        })
+    return {
+        "report_type": "Leave Management Report",
+        "format": format.lower(),
+        "generated_by": current_user.full_name,
+        "total_records": len(rows),
+        "data": rows
+    }
+

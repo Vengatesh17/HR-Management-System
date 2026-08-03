@@ -213,12 +213,26 @@ class NotificationResponse(BaseModel):
         from_attributes = True
 
 
-# Salary Increment
+# Salary Increment & Payslip
 class SalaryIncrementCreate(BaseModel):
     user_id: int
     new_salary: float
     effective_date: date
     reason: Optional[str] = None
+    performance_rating: Optional[str] = "Meets Expectations"
+
+
+class SalaryIncrementRecommendRequest(BaseModel):
+    user_id: int
+    recommended_salary: float
+    effective_date: date
+    reason: str
+    performance_rating: Optional[str] = "Exceeds Expectations"
+
+
+class SalaryIncrementReviewRequest(BaseModel):
+    action: str  # "approved" or "rejected"
+    admin_notes: Optional[str] = None
 
 
 class SalaryIncrementResponse(BaseModel):
@@ -230,11 +244,34 @@ class SalaryIncrementResponse(BaseModel):
     increment_percentage: float
     effective_date: date
     reason: Optional[str]
+    performance_rating: Optional[str] = None
+    status: Optional[str] = "approved"
+    recommended_by: Optional[int] = None
+    approved_by: Optional[int] = None
     created_at: datetime
     user: Optional[UserResponse] = None
+    recommender: Optional[UserResponse] = None
 
     class Config:
         from_attributes = True
+
+
+class PayslipResponse(BaseModel):
+    employee_name: str
+    employee_id: str
+    designation: Optional[str]
+    department: Optional[str]
+    month: str
+    year: int
+    basic_salary: float
+    hra: float
+    special_allowance: float
+    gross_salary: float
+    pf_deduction: float
+    tax_deduction: float
+    total_deductions: float
+    net_salary: float
+
 
 
 # Audit Log

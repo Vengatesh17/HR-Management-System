@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Modal, Alert } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { reportsAPI } from '../../api';
 import Header from '../../components/Header';
@@ -10,6 +10,8 @@ export default function AttendanceReportsScreen({ navigation }) {
   const { colors } = useTheme();
   const now = new Date();
   const [report, setReport] = useState([]);
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [exportFormat, setExportFormat] = useState('pdf');
 
   useEffect(() => {
     reportsAPI.monthlyAttendance(now.getFullYear(), now.getMonth() + 1).then(r => setReport(r.data));
@@ -18,12 +20,27 @@ export default function AttendanceReportsScreen({ navigation }) {
   const totalPresent = report.reduce((a, r) => a + r.present, 0);
   const avgPct = report.length ? Math.round(report.reduce((a, r) => a + r.percentage, 0) / report.length) : 0;
 
+  const handleExport = async () => {
+    try {
+      const res = await reportsAPI.exportAttendance(now.getFullYear(), now.getMonth() + 1, exportFormat);
+      setShowExportModal(false);
+      Alert.alert(
+        'Export Completed 📄',
+        `Generated ${res.data.report_type} in ${res.data.format.toUpperCase()} format with ${res.data.total_records} employee records.`
+      );
+    } catch (e) {
+      Alert.alert('Export Failed', 'Unable to export attendance report');
+    }
+  };
+
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <Header
         title="Attendance Reports"
         subtitle={now.toLocaleString('default', { month: 'long', year: 'numeric' })}
         onBack={() => navigation.goBack()}
+        rightAction={() => setShowExportModal(true)}
+        rightIcon="📥"
       />
       <GlassCard style={styles.summaryCard}>
         <View style={styles.summaryRow}>
@@ -66,6 +83,45 @@ export default function AttendanceReportsScreen({ navigation }) {
         )}
         ListEmptyComponent={<Text style={[styles.empty, { color: colors.textSecondary }]}>No data</Text>}
       />
+
+      {/* Export Modal */}
+      <Modal visible={showExportModal} transparent animationType="fade">
+        <View style={styles.overlay}>
+          <View style={[styles.modal, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>Export Attendance Report 📥</Text>
+            <Text style={[{ color: colors.textSecondary, marginBottom: 16 }]}>Choose export format:</Text>
+            
+            <View style={{ flexDirection: 'row', gap: 12, marginBottom: 20 }}>
+              {['pdf', 'excel', 'csv'].map(fmt => (
+                <TouchableOpacity
+                  key={fmt}
+                  onPress={() => setExportFormat(fmt)}
+                  style={[
+                    styles.formatChip,
+                    {
+                      backgroundColor: exportFormat === fmt ? colors.primary : colors.card,
+                      borderColor: exportFormat === fmt ? colors.primary : colors.glassBorder
+                    }
+                  ]}
+                >
+                  <Text style={{ color: exportFormat === fmt ? '#fff' : colors.text, fontWeight: '700', textTransform: 'uppercase' }}>
+                    {fmt}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <View style={styles.modalBtns}>
+              <TouchableOpacity onPress={() => setShowExportModal(false)} style={[styles.cancelBtn, { borderColor: colors.glassBorder }]}>
+                <Text style={{ color: colors.textSecondary, fontWeight: '600' }}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={handleExport} style={[styles.saveBtn, { backgroundColor: colors.primary }]}>
+                <Text style={{ color: '#fff', fontWeight: '700' }}>Download Report</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -85,4 +141,12 @@ const styles = StyleSheet.create({
   empName: { fontSize: 14, fontWeight: '600' },
   empDept: { fontSize: 11, marginTop: 2 },
   empty: { textAlign: 'center', marginTop: 40 },
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+  modal: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24 },
+  modalTitle: { fontSize: 18, fontWeight: '800', marginBottom: 12 },
+  formatChip: { flex: 1, height: 44, borderRadius: Radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  modalBtns: { flexDirection: 'row', gap: 12, marginTop: 8 },
+  cancelBtn: { flex: 1, borderWidth: 1, borderRadius: Radius.md, height: 48, alignItems: 'center', justifyContent: 'center' },
+  saveBtn: { flex: 1, borderRadius: Radius.md, height: 48, alignItems: 'center', justifyContent: 'center' },
 });
+

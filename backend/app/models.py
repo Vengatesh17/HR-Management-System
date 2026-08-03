@@ -183,11 +183,16 @@ class SalaryIncrement(Base):
     increment_percentage = Column(Float, nullable=False)
     effective_date = Column(Date, nullable=False)
     reason = Column(Text)
-    approved_by = Column(Integer, ForeignKey("users.id"))
+    performance_rating = Column(String(100), nullable=True)
+    status = Column(String(50), default="approved")  # approved, pending_approval, rejected
+    recommended_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    approved_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     user = relationship("User", back_populates="salary_increments", foreign_keys=[user_id])
+    recommender = relationship("User", foreign_keys=[recommended_by])
     approver = relationship("User", foreign_keys=[approved_by])
+
 
 
 class CompanySettings(Base):
