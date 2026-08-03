@@ -1,43 +1,92 @@
-# Company — Expo React Native App
+# HR Manager — Employee Attendance & HR Management System
 
-A React Native mobile app built with Expo, using a custom `src/` architecture with React Navigation.
+A full-stack enterprise HR application built with React Native (Expo) + FastAPI + PostgreSQL.
 
 ## Stack
 
-- **Framework**: Expo (SDK 54) + React Native 0.81
-- **Navigation**: React Navigation (native stack)
-- **Language**: JavaScript / JSX
-- **Entry point**: `index.js` → `App.jsx` → `src/navigation/AppNavigator.jsx`
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React Native (Expo SDK 54), React Navigation |
+| Backend | FastAPI (Python 3.11), SQLAlchemy ORM |
+| Database | PostgreSQL (Replit built-in) |
+| Auth | JWT + Refresh Tokens, bcrypt password hashing |
+
+## Running the App
+
+Two workflows run simultaneously:
+
+| Workflow | Command | Port |
+|---------|---------|------|
+| **Start application** | `npx expo start --web --port 5000` | 5000 (web preview) |
+| **Start Backend** | `cd backend && python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload` | 8000 (API) |
+
+## Demo Credentials
+
+| Role | Email | Password |
+|------|-------|----------|
+| Super Admin | admin@company.com | Admin@123 |
+| Team Leader | tl@company.com | TL@123456 |
+| Employee | employee@company.com | Employee@123 |
 
 ## Project Structure
 
 ```
-App.jsx                    # Root component (SafeAreaProvider)
-index.js                   # Expo entry point
+backend/
+  main.py                  # FastAPI app entry, DB init, seed data
+  app/
+    models.py              # SQLAlchemy models (User, Attendance, Leave, etc.)
+    schemas.py             # Pydantic request/response schemas
+    auth.py                # JWT utilities, bcrypt password hashing, RBAC
+    database.py            # DB engine & session
+    config.py              # Settings (reads SESSION_SECRET, DATABASE_URL)
+    routers/               # One router per domain:
+      auth.py              #   Login, refresh, change password
+      users.py             #   Employee/TL CRUD, activate/deactivate
+      attendance.py        #   Check-in, check-out, history, reports
+      leaves.py            #   Apply, approve/reject, balance
+      departments.py       #   Department CRUD
+      holidays.py          #   Holiday calendar
+      notifications.py     #   Send & read notifications
+      reports.py           #   Dashboard stats for all 3 roles
+      salary.py            #   Salary increments & payroll summary
+      audit.py             #   Audit log access
+      settings.py          #   Company settings CRUD
+
 src/
-  navigation/
-    AppNavigator.jsx       # Stack navigator setup
+  api/
+    client.js              # Axios instance — auto-detects Replit dev URL for port 8000
+    index.js               # All API call helpers (authAPI, usersAPI, etc.)
+  context/
+    AuthContext.jsx        # Auth state, login/logout, token storage
+    ThemeContext.jsx       # Dark/light theme toggle
+  theme/
+    index.js               # Color palette, spacing, typography tokens
+  components/
+    GlassCard.jsx          # Glassmorphism-style card
+    StatCard.jsx           # KPI stat widget
+    Header.jsx             # Shared screen header with back/action buttons
+    AttendanceBadge.jsx    # Status chip (present/late/absent/etc.)
+    LoadingScreen.jsx      # Animated loading state
+    Toast.jsx              # Success/error toast notifications
   screens/
-    IntroScreen.jsx        # Intro / onboarding screen
-assets/
-  images/                  # Image assets
+    auth/LoginScreen.jsx
+    employee/              # Dashboard, CheckIn/Out, History, Leave, Profile
+    tl/                    # TL Dashboard, Team Attendance, Leave Approvals
+    admin/                 # Admin Dashboard + all management screens
+  navigation/
+    AppNavigator.jsx       # Root: role-based navigator switching
+    EmployeeNavigator.jsx  # Bottom tabs + stack for employee
+    TLNavigator.jsx        # Bottom tabs + stack for TL
+    AdminNavigator.jsx     # Bottom tabs + stack for admin
 ```
 
-## Running on Replit
+## API Base URL (Web)
 
-The app runs in **web mode** via Expo's Metro bundler:
+The API client (`src/api/client.js`) auto-detects the Replit dev domain and constructs the backend URL by substituting port `8000` into the hostname. No env var needed in dev.
 
-```bash
-npx expo start --web --port 5000
-```
+## Environment Secrets
 
-The workflow **"Start application"** handles this automatically — just press Run.
-
-## Mobile Development
-
-To run on a real device or emulator:
-- `npm run android` — Android emulator
-- `npm run ios` — iOS simulator (macOS only)
-- Scan the QR code from `npx expo start` with the Expo Go app
+- `SESSION_SECRET` — used as JWT signing key (set in Replit Secrets)
+- `DATABASE_URL` — auto-provided by Replit PostgreSQL
 
 ## User Preferences
