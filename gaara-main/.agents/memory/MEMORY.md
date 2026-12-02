@@ -1,0 +1,3 @@
+- [HR Manager full-stack setup](hr-manager-setup.md) — FastAPI on port 8000 + Expo web on port 5000; bcrypt used directly (not via passlib) due to passlib/__about__ breakage.
+- [AsyncStorage web compatibility](asyncstorage-web.md) — On Expo web, multiGet/multiSet/multiRemove are not functions; use individual getItem/setItem/removeItem.
+- [Replit port URL pattern](replit-port-url.md) — Frontend detects Replit dev domain and rewrites port prefix to reach backend: hostname `5000-foo.user.replit.dev` → `8000-foo.user.replit.dev`.
